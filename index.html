@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>books.toscrape.com 抓取结果</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; padding: 32px 24px; background: #f4f7fa; color: #172d46;
+         font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  .sub { margin: 0 0 20px; color: #456078; font-size: 14px; }
+  form { display: flex; gap: 10px; margin-bottom: 16px; }
+  input[type=search] { flex: 1; padding: 10px 12px; font-size: 15px;
+                       border: 1px solid #c3d2e0; border-radius: 6px; background: #fff; }
+  button { padding: 10px 20px; font-size: 15px; color: #fff; background: #275e93;
+           border: 0; border-radius: 6px; cursor: pointer; }
+  .status { margin: 0 0 12px; font-size: 14px; color: #1f6e62; }
+  .empty { padding: 28px; text-align: center; background: #fff; border: 1px dashed #c3d2e0;
+           border-radius: 8px; color: #8f5822; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid #e3ebf3; text-align: left; }
+  th { background: #e8f0f8; font-weight: 600; white-space: nowrap; }
+  td.num { color: #456078; width: 64px; }
+  td.price { white-space: nowrap; }
+  a { color: #275e93; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .empty-tip { color: #8f5822; }
+</style>
+</head>
+<body>
+<main>
+  <h1>books.toscrape.com 抓取结果</h1>
+  <p class="sub">数据文件 items.csv，共 {{ total }} 条记录；字段 title / price / rating / url。</p>
+
+  <form method="get" action="/">
+    <input type="search" name="q" value="{{ q }}" placeholder="按书名搜索，例如 art、the、travel">
+    <button type="submit">搜索</button>
+  </form>
+
+  {% if q %}
+    {% if items %}
+      <p class="status">关键词「{{ q }}」匹配 {{ items|length }} 条。</p>
+    {% else %}
+      <p class="status empty-tip">关键词「{{ q }}」匹配 0 条：没有书名包含该关键词，请换个词试试。</p>
+    {% endif %}
+  {% else %}
+    <p class="status">显示全部 {{ items|length }} 条记录。</p>
+  {% endif %}
+
+  {% if items %}
+  <table>
+    <thead>
+      <tr><th>#</th><th>书名</th><th>价格</th><th>评分</th><th>链接</th></tr>
+    </thead>
+    <tbody>
+      {% for row in items %}
+      <tr>
+        <td class="num">{{ loop.index }}</td>
+        <td>{{ row.title }}</td>
+        <td class="price">{{ row.price }}</td>
+        <td>{{ row.rating }}</td>
+        <td><a href="{{ row.url }}" rel="noopener">{{ row.url }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <div class="empty">没有可显示的记录。</div>
+  {% endif %}
+</main>
+</body>
+</html>
